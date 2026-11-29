@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model WorkspaceSetting {
+  id        String   @id @default(uuid())
+  name      String   @default("EvalForge")
+  theme     String   @default("system")
+  updatedAt DateTime @updatedAt
+}
+
+model Dataset {
+  id          String          @id @default(uuid())
+  name        String
+  description String          @default("")
+  category    String          @default("")
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  samples     DatasetSample[]
+  runs        EvaluationRun[]
+
+  @@index([name])
+  @@index([category])
+}
+
+model DatasetSample {
+  id             String      @id @default(uuid())
+  datasetId      String
+  externalId     String
+  prompt         String
+  expectedAnswer String
+  actualAnswer   String
+  modelName      String
+  metadata       String
+  createdAt      DateTime    @default(now())
+
+  dataset     Dataset     @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  results     EvaluationResult[]
+
+  @@index([datasetId])
+  @@index([externalId])
+}
+
+model EvaluationRun {
+  id              String      @id @default(uuid())
+  name            String
+  datasetId       String
+  status          String      @default("pending")
+  configuration   String
+  aggregateMetrics String
+  sampleCount     Int           @default(0)
+  passedCount     Int           @default(0)
+  failedCount     Int           @default(0)
+  startedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime    @default(now())
+
+  dataset       Dataset     @relation(fields: [datasetId], references: [id], onDelete: Restrict)
+  results       EvaluationResult[]
+
+  @@index([datasetId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model EvaluationResult {
+  id             String      @id @default(uuid())
+  runId          String
+  sampleId       String
+  metricScores   String
+  overallScore   Float
+  passed         Boolean
+  failureReasons String
+  createdAt      DateTime    @default(now())
+
+  run           EvaluationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  sample        DatasetSample @relation(fields: [sampleId], references: [id], onDelete: Cascade)
+
+  @@index([runId])
+  @@index([sampleId])
+  @@index([passed])
+}

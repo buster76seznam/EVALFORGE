@@ -1,0 +1,11 @@
+﻿services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - evalforge-data:/app/prisma
+    env_file:
+      - .env
+volumes:
+  evalforge-data:
