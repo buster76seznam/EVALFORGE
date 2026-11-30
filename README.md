@@ -1,6 +1,6 @@
-ï»¿# EvalForge
+# EvalForge
 
-**AI Evaluation Workbench** â€” a developer tool for evaluating the quality of AI-generated responses. Deterministic by design: no paid services, no API keys, no external model calls. Everything runs locally on your machine with a persistent SQLite database.
+**AI Evaluation Workbench** — a developer tool for evaluating the quality of AI-generated responses. Deterministic by design: no paid services, no API keys, no external model calls. Everything runs locally on your machine with a persistent SQLite database.
 
 ---
 
@@ -26,16 +26,16 @@
 
 ## 3. Features
 
-- **Datasets CRUD** â€” create, list, paginate, search, retrieve, and delete datasets.
-- **Import/Export** â€” import dataset samples from CSV or JSON; export datasets and run results.
-- **Five deterministic metrics** â€” exact match, token precision/recall/F1, required keywords, max length, JSON validity (with optional schema).
-- **Multi-step evaluation flow** â€” create a run against a dataset with a metric config; results are computed and stored deterministically.
-- **Run comparison** â€” compare aggregate metrics across runs side by side.
-- **Settings & theme** â€” workspace name and UI theme (light/dark/system) persisted in the database.
-- **Command-line interface** â€” dataset list/import, run create/list/show/export via `npx tsx cli/index.ts`.
-- **Tests** â€” unit tests, integration tests against an isolated SQLite DB, and Playwright E2E tests covering the full flow.
-- **CI** â€” GitHub Actions running lint, typecheck, tests, build, and E2E.
-- **Docker** â€” Dockerfile and docker-compose.yml with a persistent volume for SQLite data.
+- **Datasets CRUD** — create, list, paginate, search, retrieve, and delete datasets.
+- **Import/Export** — import dataset samples from CSV or JSON; export datasets and run results.
+- **Five deterministic metrics** — exact match, token precision/recall/F1, required keywords, max length, JSON validity (with optional schema).
+- **Multi-step evaluation flow** — create a run against a dataset with a metric config; results are computed and stored deterministically.
+- **Run comparison** — compare aggregate metrics across runs side by side.
+- **Settings & theme** — workspace name and UI theme (light/dark/system) persisted in the database.
+- **Command-line interface** — dataset list/import, run create/list/show/export via `npx tsx cli/index.ts`.
+- **Tests** — unit tests, integration tests against an isolated SQLite DB, and Playwright E2E tests covering the full flow.
+- **CI** — GitHub Actions running lint, typecheck, tests, build, and E2E.
+- **Docker** — Dockerfile and docker-compose.yml with a persistent volume for SQLite data.
 
 ---
 
@@ -200,11 +200,11 @@ Available npm scripts:
 
 ### Schema entities (`prisma/schema.prisma`)
 
-- **WorkspaceSetting** â€” workspace name and theme (`system`/`light`/`dark`). Singleton settings row.
-- **Dataset** â€” `id`, `name`, `description`, `category`, `createdAt`, `updatedAt`. Has many samples and runs.
-- **DatasetSample** â€” `id`, `datasetId`, `externalId`, `prompt`, `expectedAnswer`, `actualAnswer`, `modelName`, `metadata`, `createdAt`. Belongs to a dataset; has many evaluation results.
-- **EvaluationRun** â€” `id`, `name`, `datasetId`, `status`, `configuration`, `aggregateMetrics`, `sampleCount`, `passedCount`, `failedCount`, `startedAt`, `completedAt`, `createdAt`. Belongs to a dataset; has many results.
-- **EvaluationResult** â€” `id`, `runId`, `sampleId`, `metricScores`, `overallScore`, `passed`, `failureReasons`, `createdAt`. Belongs to a run and a sample.
+- **WorkspaceSetting** — workspace name and theme (`system`/`light`/`dark`). Singleton settings row.
+- **Dataset** — `id`, `name`, `description`, `category`, `createdAt`, `updatedAt`. Has many samples and runs.
+- **DatasetSample** — `id`, `datasetId`, `externalId`, `prompt`, `expectedAnswer`, `actualAnswer`, `modelName`, `metadata`, `createdAt`. Belongs to a dataset; has many evaluation results.
+- **EvaluationRun** — `id`, `name`, `datasetId`, `status`, `configuration`, `aggregateMetrics`, `sampleCount`, `passedCount`, `failedCount`, `startedAt`, `completedAt`, `createdAt`. Belongs to a dataset; has many results.
+- **EvaluationResult** — `id`, `runId`, `sampleId`, `metricScores`, `overallScore`, `passed`, `failureReasons`, `createdAt`. Belongs to a run and a sample.
 
 ### Migrations
 
@@ -459,7 +459,7 @@ npm run cli -- dataset list
 
 ### `dataset import <file> [--name] [--url]`
 
-Creates a dataset from a CSV or JSON file, then imports its samples. Format is detected from the file extension (`.json` â†’ JSON, otherwise CSV).
+Creates a dataset from a CSV or JSON file, then imports its samples. Format is detected from the file extension (`.json` › JSON, otherwise CSV).
 
 ```bash
 npm run cli -- dataset import examples/dataset.csv --name "My Dataset"
@@ -515,14 +515,14 @@ npm run cli -- run --help
 
 ## 11. Testing
 
-- `npm test` â€” unit + integration tests (Vitest)
-- `npm run test:unit` â€” unit tests only
-- `npm run test:integration` â€” integration tests only
-- `npm run test:e2e` â€” Playwright E2E tests
+- `npm test` — unit + integration tests (Vitest)
+- `npm run test:unit` — unit tests only
+- `npm run test:integration` — integration tests only
+- `npm run test:e2e` — Playwright E2E tests
 
 **Isolated test database:** integration tests run against `prisma/test.db` (gitignored). Each integration test file resets the DB in `beforeAll`; files run sequentially (`fileParallelism: false`).
 
-**Coverage:** 8 unit test files + 4 integration test files covering metrics, normalization, aggregation, database access, and import/export. 72 unit + integration tests pass.
+**Coverage:** 8 unit test files + 3 integration test files + a shared setup.ts helper (11 test files total) covering metrics, normalization, aggregation, database access, and import/export. 72 unit + integration tests pass.
 
 **E2E:** `tests/e2e/evalforge-flow.spec.ts` covers the full flow: datasets list, dataset detail, new evaluation, run detail, run comparison, and settings, against a built production server with a seeded database.
 
@@ -532,12 +532,12 @@ Test results were executed: the unit + integration suite passes (72 tests), and 
 
 ## 12. Security & deployment limitations
 
-- **SQLite single-instance** â€” one database file; not suitable for concurrent high-write production workloads.
-- **No authentication** â€” there is no auth or authorization layer. Do not expose the app to untrusted networks without adding it.
-- **No rate limiting** â€” API and CLI endpoints are not rate limited.
-- **Development-only** â€” intended for local, single-developer evaluation workflows.
-- **Environment secrets** â€” `.env` is not committed; `.gitignore` covers `.env*.local`, `dev.db`, `test.db`, and `*.sqlite`.
-- **Docker** â€” requires a persistent volume mounted at `/app/prisma`; without it, SQLite data is lost on container removal.
+- **SQLite single-instance** — one database file; not suitable for concurrent high-write production workloads.
+- **No authentication** — there is no auth or authorization layer. Do not expose the app to untrusted networks without adding it.
+- **No rate limiting** — API and CLI endpoints are not rate limited.
+- **Development-only** — intended for local, single-developer evaluation workflows.
+- **Environment secrets** — `.env` is not committed; `.gitignore` covers `.env*.local`, `dev.db`, `test.db`, and `*.sqlite`.
+- **Docker** — requires a persistent volume mounted at `/app/prisma`; without it, SQLite data is lost on container removal.
 
 ## 13. Evaluation metrics
 
@@ -559,19 +559,19 @@ All metrics are **deterministic** and computed locally over the expected and act
 
 ### Normalization
 
-- `caseSensitive` (boolean) â€” when false, text is lowercased before comparison.
-- `whitespaceNormalize` (boolean) â€” when true, runs of whitespace are collapsed and leading/trailing whitespace trimmed.
+- `caseSensitive` (boolean) — when false, text is lowercased before comparison.
+- `whitespaceNormalize` (boolean) — when true, runs of whitespace are collapsed and leading/trailing whitespace trimmed.
 
 ### Empty inputs
 
 Deterministic behavior for empty inputs:
-- Empty actual vs. non-empty expected â†’ score 0 for most metrics.
-- Empty expected vs. empty actual â†’ exact match scores 1.
-- Token F1 with zero tokens â†’ precision/recall/F1 defined as 0 (no division by zero).
+- Empty actual vs. non-empty expected › score 0 for most metrics.
+- Empty expected vs. empty actual › exact match scores 1.
+- Token F1 with zero tokens › precision/recall/F1 defined as 0 (no division by zero).
 
 ### Overall score
 
-Each run config specifies `weights` per metric (values summing to 1) and an `overallThreshold` (0â€“1). The per-sample overall score is the weighted sum of metric scores; a sample passes when `overallScore >= overallThreshold`. Run-level aggregates (`passedCount`, `failedCount`, `aggregateMetrics`) are computed from per-sample results.
+Each run config specifies `weights` per metric (values summing to 1) and an `overallThreshold` (0–1). The per-sample overall score is the weighted sum of metric scores; a sample passes when `overallScore >= overallThreshold`. Run-level aggregates (`passedCount`, `failedCount`, `aggregateMetrics`) are computed from per-sample results.
 
 ---
 
@@ -614,7 +614,7 @@ Copy to `.env` and adjust as needed. `.env` is **not committed** (`.gitignore` c
 
 ## 16. Docker
 
-**Dockerfile** â€” single build on `node:22-alpine`, installs OpenSSL (Prisma SQLite requirement), generates the Prisma Client, runs migrations and seed, builds the Next.js app, exposes port 3000.
+**Dockerfile** — single build on `node:22-alpine`, installs OpenSSL (Prisma SQLite requirement), generates the Prisma Client, runs migrations and seed, builds the Next.js app, exposes port 3000.
 
 **docker-compose.yml**
 
@@ -644,12 +644,12 @@ docker compose up --build
 
 GitHub Actions (`.github/workflows/ci.yml`), triggered on push and pull request, Node 22:
 
-1. **test job** â€” checkout, install dependencies, Prisma generate, migrate deploy, seed, then:
+1. **test job** — checkout, install dependencies, Prisma generate, migrate deploy, seed, then:
    - `npm run lint`
    - `npm run typecheck`
    - `npm test` (unit + integration)
    - `npm run build`
-2. **e2e job** (needs test) â€” install Playwright Chromium, migrate and seed, build and start the server, run `npx playwright test --project=chromium`.
+2. **e2e job** (needs test) — install Playwright Chromium, migrate and seed, build and start the server, run `npx playwright test --project=chromium`.
 
 ---
 
