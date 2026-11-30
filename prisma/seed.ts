@@ -221,6 +221,18 @@ const RUN_DEFS: RunDef[] = [
 ];
 
 async function main(): Promise<void> {
+  const force = process.argv.includes('--force') || process.env.SEED_FORCE === 'true';
+  const seedNames = new Set(DATASET_DEFS.map((d) => d.name));
+  const existing = await prisma.dataset.findMany({ select: { name: true } });
+  const nonSeed = existing.filter((d) => !seedNames.has(d.name));
+  if (nonSeed.length > 0 && !force) {
+    console.error('WARNING: Database contains non-seed datasets: ' + nonSeed.map((d) => d.name).join(', '));
+    console.error('Refusing to seed. Re-run with --force or SEED_FORCE=true to proceed (this will delete all data).');
+    process.exit(1);
+  }
+  if (force) {
+    console.log('WARNING: --force provided. All existing data will be deleted.');
+  }
   console.log('Starting database seed...');
 
   console.log('Clearing existing data...');

@@ -2,13 +2,18 @@
 
 on: [push, pull_request]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Node
+      - name: Setup Node.js 22
+        # Node.js 22 is the project's required runtime (see package.json engines)
         uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -20,21 +25,28 @@ jobs:
       - name: Run migrations
         run: npx prisma migrate deploy
         env:
-          DATABASE_URL: file:./dev.db
+          DATABASE_URL: file:./test.db
       - name: Seed database
         run: npx tsx prisma/seed.ts
         env:
-          DATABASE_URL: file:./dev.db
+          DATABASE_URL: file:./test.db
       - name: Lint
         run: npm run lint
       - name: Typecheck
         run: npm run typecheck
       - name: Run tests
-        run: npm test
+        run: npm test -- --reporter=junit
+      - name: Upload vitest results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vitest-results
+          path: junit.xml
+          if-no-files-found: ignore
       - name: Build
         run: npm run build
     env:
-      DATABASE_URL: file:./dev.db
+      DATABASE_URL: file:./test.db
       NEXT_PUBLIC_APP_URL: http://localhost:3000
 
   e2e:
@@ -43,7 +55,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Node
+      - name: Setup Node.js 22
+        # Node.js 22 is the project's required runtime (see package.json engines)
         uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -55,10 +68,13 @@ jobs:
       - name: Migrate and seed
         run: npx prisma migrate deploy && npx tsx prisma/seed.ts
         env:
-          DATABASE_URL: file:./dev.db
+          DATABASE_URL: file:./e2e.db
       - name: Install Playwright Chromium
+        # Chromium browser binaries (see playwright.config.ts project config)
+        timeout-minutes: 10
         run: npx playwright install --with-deps chromium
       - name: Build and start server
+        timeout-minutes: 2
         run: |
           npm run build
           PORT=3000 npm start > /tmp/evalforge-start.log 2>&1 &
@@ -71,8 +87,18 @@ jobs:
           done
           echo "Server failed to start"; cat /tmp/evalforge-start.log; exit 1
       - name: Run E2E tests
-        run: npx playwright test --project=chromium
+        # Chromium is the only project exercised in CI; see playwright.config.ts
+        run: npx playwright test --project=chromium --reporter=dot,junit
+      - name: Upload Playwright results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-results
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
     env:
-      DATABASE_URL: file:./dev.db
+      DATABASE_URL: file:./e2e.db
       NEXT_PUBLIC_APP_URL: http://localhost:3000
       PORT: 3000

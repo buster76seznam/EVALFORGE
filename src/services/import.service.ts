@@ -1,4 +1,4 @@
-﻿import { z } from 'zod'
+import { z } from 'zod'
 import { ImportedSample } from '@/domain/types'
 
 const MAX_SAMPLES = 10000
@@ -70,6 +70,9 @@ export function parseCsv(text: string): string[][] {
 }
 
 export function importFromCsv(text: string): ImportResult {
+  if (text.length > MAX_FILE_BYTES) {
+    return { valid: [], errors: [{ row: 1, field: null, message: 'Import file exceeds 10MB size limit.' }], totalRows: 0 }
+  }
   const errors: ImportError[] = []
   const valid: ImportedSample[] = []
   const rows = parseCsv(text)
@@ -125,6 +128,9 @@ export function importFromCsv(text: string): ImportResult {
 }
 
 export function importFromJson(text: string): ImportResult {
+  if (text.length > MAX_FILE_BYTES) {
+    return { valid: [], errors: [{ row: 1, field: null, message: 'Import file exceeds 10MB size limit.' }], totalRows: 0 }
+  }
   const errors: ImportError[] = []
   const valid: ImportedSample[] = []
   let parsed: unknown

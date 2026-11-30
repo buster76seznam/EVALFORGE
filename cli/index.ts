@@ -1,4 +1,4 @@
-﻿import { Command } from 'commander';
+import { Command } from 'commander';
 import fs from 'node:fs';
 
 function baseUrl(opts: { url?: string }): string {
@@ -54,8 +54,18 @@ dataset
   .action(async (opts: { url?: string }) => {
     try {
       const u = baseUrl(opts);
-      const data = await api<{ datasets: Array<{ id: string; name: string; category: string; createdAt: string; _count?: { samples: number } }> }>('GET', `${u}/api/datasets`);
-      const rows = data.datasets.map((d) => ({
+      const body = (await api('GET', `${u}/api/datasets`)) as {
+        data: {
+          datasets: Array<{
+            id: string;
+            name: string;
+            category: string;
+            createdAt: string;
+            _count?: { samples: number };
+          }>;
+        };
+      };
+      const rows = body.data.datasets.map((d) => ({
         id: d.id,
         name: d.name,
         category: d.category,
@@ -80,9 +90,13 @@ dataset
       const ext = file.toLowerCase().split('.').pop();
       const format = ext === 'json' ? 'json' : 'csv';
       const name = opts.name ?? file.split(/[\\/]/).pop() ?? 'dataset';
-      const created = await api<{ id: string }>('POST', `${u}/api/datasets`, { name, description: '', category: '' });
-      const res = await api<{ imported: number; errors: unknown[]; totalRows: number }>('POST', `${u}/api/datasets/${created.id}/import`, { content, format });
-      console.log(`Created dataset ${created.id}; imported ${res.imported}/${res.totalRows} rows (${res.errors.length} errors)`);
+      const created = (await api('POST', `${u}/api/datasets`, { name, description: '', category: '' })) as {
+        data: { id: string };
+      };
+      const res = (await api('POST', `${u}/api/datasets/${created.data.id}/import`, { content, format })) as {
+        data: { imported: number; errors: unknown[]; totalRows: number };
+      };
+      console.log(`Created dataset ${created.data.id}; imported ${res.data.imported}/${res.data.totalRows} rows (${res.data.errors.length} errors)`);
     } catch (e) {
       fail(e);
     }
@@ -101,8 +115,10 @@ run
       const raw = fs.readFileSync(opts.config, 'utf8');
       const config = JSON.parse(raw);
       const name = `run-${Date.now()}`;
-      const data = await api<{ run: { id: string } }>('POST', `${u}/api/runs`, { name, datasetId: opts.dataset, config });
-      console.log(`Created run ${data.run.id}`);
+      const data = (await api('POST', `${u}/api/runs`, { name, datasetId: opts.dataset, config })) as {
+        data: { run: { id: string } };
+      };
+      console.log(`Created run ${data.data.run.id}`);
     } catch (e) {
       if (e instanceof SyntaxError) {
         console.error(`VALIDATION_ERROR: invalid JSON config`);
@@ -118,8 +134,20 @@ run
   .action(async (opts: { url?: string }) => {
     try {
       const u = baseUrl(opts);
-      const data = await api<{ runs: Array<{ id: string; name: string; status: string; dataset?: { name: string }; createdAt: string; passedCount?: number; failedCount?: number }> }>('GET', `${u}/api/runs`);
-      const rows = data.runs.map((r) => ({
+      const body = (await api('GET', `${u}/api/runs`)) as {
+        data: {
+          runs: Array<{
+            id: string;
+            name: string;
+            status: string;
+            dataset?: { name: string };
+            createdAt: string;
+            passedCount?: number;
+            failedCount?: number;
+          }>;
+        };
+      };
+      const rows = body.data.runs.map((r) => ({
         id: r.id,
         name: r.name,
         status: r.status,
@@ -141,8 +169,8 @@ run
   .action(async (id: string, opts: { url?: string }) => {
     try {
       const u = baseUrl(opts);
-      const data = await api('GET', `${u}/api/runs/${id}`);
-      console.log(JSON.stringify(data, null, 2));
+      const body = (await api('GET', `${u}/api/runs/${id}`)) as { data: unknown };
+      console.log(JSON.stringify(body.data, null, 2));
     } catch (e) {
       fail(e);
     }

@@ -11,7 +11,7 @@
     "prisma:migrate": "prisma migrate deploy",
     "prisma:studio": "prisma studio",
     "prisma:seed": "tsx prisma/seed.ts",
-    "prisma:reset": "prisma migrate reset --force",
+    "prisma:reset": "prisma migrate reset",
     "db:push": "prisma db push",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
