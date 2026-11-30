@@ -526,7 +526,10 @@ npm run cli -- run --help
 
 **E2E:** `tests/e2e/evalforge-flow.spec.ts` covers the full flow: datasets list, dataset detail, new evaluation, run detail, run comparison, and settings, against a built production server with a seeded database.
 
-Test results were executed: the unit + integration suite passes (72 tests), and the E2E suite passes.
+Verification status (as of the latest local review):
+
+- **Verified:** `npm run typecheck` passes, and the unit + integration suite passes (72 tests across 11 files) via `npm test`.
+- **Not conclusively verified here:** the Playwright E2E suite (`tests/e2e/evalforge-flow.spec.ts`) and the Docker/Compose runtime were not re-executed as part of this review. The E2E spec and Dockerfile are present and CI is configured to run them, but treat E2E and container startup as unverified until run in your environment.
 
 ---
 
